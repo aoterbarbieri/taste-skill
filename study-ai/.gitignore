@@ -1,0 +1,9 @@
+# Entornos y dependencias
+backend/.venv/
+**/__pycache__/
+**/.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+# Datos locales del estudiante y secretos (nunca se suben)
+data/
+.env
