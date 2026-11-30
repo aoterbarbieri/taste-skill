@@ -117,12 +117,22 @@ CREATE TABLE IF NOT EXISTS history (
   ref_id INTEGER,
   created_at REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS refs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  project TEXT NOT NULL DEFAULT 'General',
+  data TEXT NOT NULL,              -- JSON estilo CSL (title, author, issued, DOI, URL...)
+  verified INTEGER NOT NULL DEFAULT 0,
+  verification TEXT NOT NULL DEFAULT '',
+  source_kind TEXT NOT NULL DEFAULT 'desconocido',   -- primaria | secundaria | desconocido
+  notes TEXT NOT NULL DEFAULT '',
+  created_at REAL NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_docs_subject ON documents(subject_id);
 CREATE INDEX IF NOT EXISTS idx_outputs_subject ON outputs(subject_id);
 CREATE INDEX IF NOT EXISTS idx_cards_due ON flashcards(due_at);
 """
 
-JSON_FIELDS = {"structure", "analysis", "warnings", "content", "source_ids", "quality",
+JSON_FIELDS = {"data", "structure", "analysis", "warnings", "content", "source_ids", "quality",
                "document_ids", "citations"}
 
 

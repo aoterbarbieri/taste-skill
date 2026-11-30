@@ -22,6 +22,7 @@ def all_sections(docs: list[dict]) -> list[dict]:
     for d in docs:
         for s in build_sections(d.get("structure", {}).get("blocks", [])):
             s["doc"] = d["title"]
+            s["prose"] = "\n".join(b["text"] for b in s["content"] if b["type"] != "table")
             out.append(s)
     return out
 
@@ -31,16 +32,33 @@ def source_text(docs: list[dict]) -> str:
 
 
 def key_concepts(analysis: dict, n: int = 12) -> list[str]:
-    """Conceptos fundamentales: términos definidos + palabras clave más relevantes."""
+    """Conceptos fundamentales, por orden de fiabilidad: términos definidos, expresiones de
+    varias palabras, nombres propios compuestos y, por último, palabras sueltas frecuentes."""
+    kws = analysis.get("keywords", [])
+    tiers = [
+        [d["term"] for d in analysis.get("definitions", [])][: max(2, n // 2)],
+        [k["term"] for k in kws if " " in k["term"]],
+        [x["name"] for x in analysis.get("names", []) if " " in x["name"] and not x["name"].split()[0] in ("La", "El", "Los", "Las")],
+        [k["term"] for k in kws if " " not in k["term"] and k["count"] >= 2],
+        [k["term"] for k in kws if " " not in k["term"]],
+    ]
     out: list[str] = []
-    for d in analysis.get("definitions", [])[: n // 2]:
-        out.append(d["term"])
-    for k in analysis.get("keywords", []):
-        if len(out) >= n:
-            break
-        if not any(k["term"].lower() in o.lower() or o.lower() in k["term"].lower() for o in out):
-            out.append(k["term"])
+    for tier in tiers:
+        for t in tier:
+            if len(out) >= n:
+                return out
+            tl = t.lower()
+            if not any(tl in o.lower() or o.lower() in tl for o in out):
+                out.append(t)
     return out
+
+
+def fit_phrase(sentence: str, max_words: int) -> str:
+    """Para diapositivas: frase completa si es razonablemente corta; si no, la primera cláusula."""
+    s = sentence.strip().rstrip(".")
+    if len(s.split()) <= int(max_words * 1.5):
+        return s
+    return short_phrase(s, max_words)
 
 
 def score_sentences(sents: list[str], analysis: dict) -> list[float]:
