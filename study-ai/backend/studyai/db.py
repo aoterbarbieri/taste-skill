@@ -132,6 +132,16 @@ CREATE INDEX IF NOT EXISTS idx_outputs_subject ON outputs(subject_id);
 CREATE INDEX IF NOT EXISTS idx_cards_due ON flashcards(due_at);
 """
 
+TABLES = {"subjects", "folders", "documents", "outputs", "chats", "messages", "flashcards", "attempts", "history", "refs"}
+_IDENT = __import__("re").compile(r"^[a-z_][a-z0-9_]*$")
+
+
+def _check_ident(table: str, cols=()) -> None:
+    """Los nombres de tabla y columna no pueden parametrizarse en SQL: se validan con lista blanca."""
+    if table not in TABLES or not all(_IDENT.match(c) for c in cols):
+        raise ValueError("Identificador SQL no permitido.")
+
+
 JSON_FIELDS = {"data", "structure", "analysis", "warnings", "content", "source_ids", "quality",
                "document_ids", "citations"}
 
@@ -178,10 +188,11 @@ class Database:
     def insert(self, table: str, values: dict[str, Any]) -> int:
         vals = {k: (json.dumps(v, ensure_ascii=False) if k in JSON_FIELDS and not isinstance(v, str) else v)
                 for k, v in values.items()}
+        _check_ident(table, vals)
         cols = ", ".join(vals)
         qs = ", ".join("?" for _ in vals)
         with self.tx() as c:
-            cur = c.execute(f"INSERT INTO {table} ({cols}) VALUES ({qs})", tuple(vals.values()))
+            cur = c.execute(f"INSERT INTO {table} ({cols}) VALUES ({qs})", tuple(vals.values()))  # nosec B608 - identificadores validados
             return int(cur.lastrowid)
 
     def update(self, table: str, row_id: int, values: dict[str, Any]) -> None:
@@ -189,13 +200,15 @@ class Database:
             return
         vals = {k: (json.dumps(v, ensure_ascii=False) if k in JSON_FIELDS and not isinstance(v, str) else v)
                 for k, v in values.items()}
+        _check_ident(table, vals)
         sets = ", ".join(f"{k} = ?" for k in vals)
         with self.tx() as c:
-            c.execute(f"UPDATE {table} SET {sets} WHERE id = ?", (*vals.values(), row_id))
+            c.execute(f"UPDATE {table} SET {sets} WHERE id = ?", (*vals.values(), row_id))  # nosec B608 - identificadores validados
 
     def delete(self, table: str, row_id: int) -> None:
+        _check_ident(table)
         with self.tx() as c:
-            c.execute(f"DELETE FROM {table} WHERE id = ?", (row_id,))
+            c.execute(f"DELETE FROM {table} WHERE id = ?", (row_id,))  # nosec B608 - tabla validada
 
     def log(self, action: str, detail: str = "", ref_kind: str | None = None, ref_id: int | None = None) -> None:
         self.insert("history", {"action": action, "detail": detail[:500], "ref_kind": ref_kind,

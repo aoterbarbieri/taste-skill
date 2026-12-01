@@ -144,7 +144,7 @@ def r_cite(b: dict):
 
 @router.get("/research/references")
 def r_refs(project: str | None = None):
-    return get_db().query("SELECT * FROM refs" + (" WHERE project = ?" if project else "") + " ORDER BY id DESC",
+    return get_db().query("SELECT * FROM refs" + (" WHERE project = ?" if project else "") + " ORDER BY id DESC",  # nosec B608 - fragmentos fijos, valor parametrizado
                           (project,) if project else ())
 
 

@@ -2,7 +2,7 @@
 // Uso: node e2e/e2e.mjs [URL] [carpeta_capturas]   (el servidor debe estar en marcha)
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright"); // usa la instalación local o global de Playwright
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,6 +24,12 @@ const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, a
 const page = await ctx.newPage();
 page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
 page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
+// Nota: el Chromium sin interfaz de Playwright no informa nombres de descarga con tildes (devuelve «download»),
+// así que se verifica el CONTENIDO del archivo descargado por su firma.
+async function checkDownload(d, magic) {
+  const head = readFileSync(await d.path()).subarray(0, magic.length).toString("latin1");
+  if (head !== magic) throw new Error(`descarga no válida (empieza por ${JSON.stringify(head)})`);
+}
 const shot = (n) => page.screenshot({ path: join(OUT, `${n}.png`), fullPage: true });
 
 await step("Inicio carga con menú de 13 secciones", async () => {
@@ -56,7 +62,7 @@ await step("Esquema interactivo Mermaid", async () => {
 
 await step("Descargar esquema en PDF", async () => {
   const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "PDF" }).click()]);
-  const fn = d.suggestedFilename(); if (!fn.endsWith(".pdf") || !fn.includes("jerárquico")) throw new Error(`nombre inesperado: ${fn}`);
+  await checkDownload(d, "%PDF");
 });
 
 await step("Resumen para examen con revisión de calidad y edición", async () => {
@@ -81,7 +87,7 @@ await step("Presentación PowerPoint", async () => {
   await page.getByRole("link", { name: "PowerPoint" }).waitFor({ timeout: 60000 });
   await shot("05-presentacion");
   const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "PowerPoint" }).click()]);
-  if (!(await d.suggestedFilename()).endsWith(".pptx")) throw new Error("no es PPTX");
+  await checkDownload(d, "PK");
 });
 
 await step("Profesor particular responde con fuentes", async () => {

@@ -315,7 +315,7 @@ def add_reference(item: dict, project: str = "General", notes: str = "") -> dict
 
 def bibliography(project: str | None = None, style: str = "apa") -> dict:
     db = get_db()
-    rows = db.query("SELECT * FROM refs" + (" WHERE project = ?" if project else "") + " ORDER BY id", (project,) if project else ())
+    rows = db.query("SELECT * FROM refs" + (" WHERE project = ?" if project else "") + " ORDER BY id", (project,) if project else ())  # nosec B608 - fragmentos fijos, valor parametrizado
     entries = []
     for r in rows:
         it = r["data"]

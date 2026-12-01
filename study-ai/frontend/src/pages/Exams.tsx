@@ -169,7 +169,7 @@ function Tarjetas({ preset }: { preset: ReturnType<typeof takePreset> }) {
           <p className="mt-2 font-serif text-2xl">{c.front}</p>
           {flip ? (
             <div className="mt-6 border-t border-line pt-5">
-              <p className="font-serif text-xl"><span className="hl">{c.back}</span></p>
+              <p className="font-serif text-xl">{c.back.split(" ").length <= 6 ? <span className="hl">{c.back}</span> : c.back}</p>
               {c.source && <p className="mt-2 text-xs text-muted">Fuente: {c.source}</p>}
             </div>
           ) : <p className="mt-10 text-sm text-action">Piensa la respuesta y pulsa para comprobarla</p>}

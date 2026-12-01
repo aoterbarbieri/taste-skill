@@ -86,3 +86,12 @@ def test_security_headers_and_no_original_deletion(client, md_bytes, isolated_da
     assert stored.is_file()
     assert client.delete(f"/api/documents/{doc['id']}").json()["file_deleted"] is False
     assert stored.is_file(), "el archivo original no se elimina automáticamente"
+
+
+def test_sql_identifiers_whitelisted():
+    from studyai.db import get_db
+    db = get_db()
+    with pytest.raises(ValueError):
+        db.insert("documents; DROP TABLE subjects", {"x": 1})
+    with pytest.raises(ValueError):
+        db.update("subjects", 1, {"name = 'x' --": "y"})
