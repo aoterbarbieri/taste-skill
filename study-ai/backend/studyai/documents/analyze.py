@@ -300,7 +300,9 @@ def repeated_information(sections: list[dict], threshold: float = 0.6) -> list[d
     out = []
     for i in range(len(sents)):
         for j in range(i + 1, min(len(sents), i + 400)):
-            sim = jaccard(sents[i][2], sents[j][2])
+            a, b = sents[i][2], sents[j][2]
+            contain = len(a & b) / min(len(a), len(b)) if a and b else 0
+            sim = max(jaccard(a, b), 0.9 * contain if min(len(a), len(b)) >= 2 else 0)
             if sim >= threshold:
                 out.append({"a": sents[i][0], "loc_a": sents[i][1], "b": sents[j][0], "loc_b": sents[j][1],
                             "similarity": round(sim, 2)})
@@ -364,15 +366,17 @@ def compare(docs: list[dict]) -> dict:
     # definiciones del mismo término que difieren (posible contradicción)
     conflicts = []
     defs_by_term: dict[str, list] = defaultdict(list)
+    display: dict[str, str] = {}
     for d in docs:
         for x in d["analysis"].get("definitions", []):
             defs_by_term[norm(x["term"])].append((d["title"], x["definition"]))
+            display.setdefault(norm(x["term"]), x["term"].lower())
     for term, lst in defs_by_term.items():
         titles = {t for t, _ in lst}
         if len(titles) > 1:
             texts = [shingles(dfn) for _, dfn in lst]
             if min(jaccard(texts[0], t) for t in texts[1:]) < 0.3:
-                conflicts.append({"term": term, "versions": [{"doc": t, "definition": dfn} for t, dfn in lst]})
+                conflicts.append({"term": display.get(term, term), "versions": [{"doc": t, "definition": dfn} for t, dfn in lst]})
     return {"common_concepts": sorted(common)[:40], "documents": per_doc, "overlaps": overlaps,
             "possible_conflicts": conflicts[:20]}
 

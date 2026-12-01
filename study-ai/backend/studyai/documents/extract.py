@@ -146,6 +146,13 @@ def extract_pdf(data: bytes, ocr_langs: str) -> Extraction:
         pages_spans.append(lines)
     body = statistics.median(sizes) if sizes else 11.0
 
+    def _is_head(txt, size, bold):
+        ratio = size / body if body else 1
+        return len(txt) <= 120 and (ratio >= 1.25 or (bold and ratio >= 1.05 and len(txt) <= 80)) and not txt.endswith(".")
+
+    head_sizes = sorted({round(sz) for lines in pages_spans for (t, sz, b, _y) in lines if _is_head(t, sz, b)}, reverse=True)
+    level_of = {sz: min(i + 1, 4) for i, sz in enumerate(head_sizes)}
+
     for pno, (page, lines) in enumerate(zip(doc, pages_spans), start=1):
         loc = f"p. {pno}"
         chars = sum(len(t) for t, *_ in lines)
@@ -172,18 +179,20 @@ def extract_pdf(data: bytes, ocr_langs: str) -> Extraction:
                     ex.blocks.append(sub)
                 para.clear()
 
-        for txt, size, bold, _y in lines:
-            ratio = size / body if body else 1
-            is_head = len(txt) <= 120 and (ratio >= 1.25 or (bold and ratio >= 1.05 and len(txt) <= 80)) and not txt.endswith(".")
-            if is_head:
+        prev_head = None  # (tamaño, y) del último título, para unir títulos partidos en dos líneas
+        for txt, size, bold, y in lines:
+            if _is_head(txt, size, bold):
                 flush()
-                level = 1 if ratio >= 1.6 else 2 if ratio >= 1.3 else 3
-                if ex.blocks and ex.blocks[-1]["type"] == "heading" and ex.blocks[-1]["loc"] == loc \
-                        and ex.blocks[-1]["level"] == level and len(ex.blocks[-1]["text"]) < 60:
+                level = level_of.get(round(size), 3)
+                if (prev_head and ex.blocks and ex.blocks[-1]["type"] == "heading" and ex.blocks[-1]["loc"] == loc
+                        and round(prev_head[0]) == round(size) and 0 < y - prev_head[1] < size * 1.6):
                     ex.blocks[-1]["text"] += " " + txt  # título partido en dos líneas
                 else:
                     ex.blocks.append({"type": "heading", "level": level, "text": txt, "loc": loc})
-            elif re.match(r"^([-•▪◦·]|\d+[.)])\s+", txt):
+                prev_head = (size, y)
+                continue
+            prev_head = None
+            if re.match(r"^([-•▪◦·]|\d+[.)])\s+", txt):
                 flush()
                 para.append(txt)
                 flush()

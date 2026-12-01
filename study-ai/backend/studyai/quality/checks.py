@@ -18,8 +18,8 @@ def claim_units(md: str) -> list[str]:
     """Divide un texto Markdown en afirmaciones (líneas de lista, celdas y frases)."""
     units = []
     for line in md.splitlines():
-        if re.match(r"^#\s", line):
-            continue  # título principal
+        if re.match(r"^#\s", line) or line.lstrip().startswith(">"):
+            continue  # título principal y avisos de la aplicación (citas >)
         line = re.sub(r"^\s*(#+|[-*+]|\d+[.)])\s*", "", line)
         line = re.sub(r"[*_`>]", "", line).strip()
         if not line or set(line) <= set("|-: ") or line.endswith(":") or line.startswith(("Modo extractivo", "Fuentes:", "Fuente:")):

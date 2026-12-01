@@ -309,7 +309,8 @@ def grade_question(q: dict, answer: str) -> dict:
     overlap = len(ans_stems & ref_stems) / max(1, len(ref_stems))
     frac = (0.7 * (len(hit) / len(rubric)) + 0.3 * min(1, overlap * 2)) if rubric else min(1, overlap * 1.6)
     words = len(answer.split())
-    if words < 25:
+    min_words = min(25, int(0.6 * len(str(q.get("answer", "")).split())))
+    if words < min_words:
         frac *= 0.6
     score = round(pts * frac * 2) / 2
     fb = [f"Puntuación orientativa: {score}/{pts}."]
@@ -317,7 +318,7 @@ def grade_question(q: dict, answer: str) -> dict:
         fb.append("Incluyes correctamente: " + ", ".join(hit) + ".")
     if miss:
         fb.append("Te falta desarrollar: " + ", ".join(miss) + ".")
-    if words < 25:
+    if words < min_words:
         fb.append("La respuesta es muy breve para una pregunta de desarrollo: argumenta y pon ejemplos.")
     ai = engine.run(
         task_instructions=("TAREA: corrige la respuesta de desarrollo del estudiante usando SOLO la respuesta de referencia y la rúbrica. "
