@@ -44,16 +44,16 @@ await step("Registro con validación y alta", async () => {
   await page.fill("#email", "no-es-correo");
   await page.fill("#password", "corta");
   await page.waitForTimeout(3100); // control anti-bots: mínimo 3 s
-  await page.click("button[type=submit]");
+  await page.click("main button[type=submit]");
   await page.getByText("De 3 a 24 caracteres").waitFor();
   expect((await page.inputValue("#email")) === "no-es-correo", "el formulario perdió lo escrito");
   await page.fill("#username", user.username);
   await page.fill("#email", user.email);
   await page.fill("#password", user.password);
   await page.check("input[name=acceptTerms]");
-  await page.click("button[type=submit]");
+  await page.click("main button[type=submit]");
   await page.waitForURL("**/bienvenida");
-  await page.getByText(`@${user.username}`).first().waitFor();
+  await page.getByRole("heading", { name: new RegExp(user.username) }).waitFor();
 });
 
 await step("Valorar una película con categorías, experiencia y crítica con spoilers", async () => {
@@ -62,7 +62,7 @@ await step("Valorar una película con categorías, experiencia y crítica con sp
   await page.waitForURL("**/pelicula/1/valorar");
   // Enviar sin puntuación general → error y no se pierde lo escrito
   await page.fill("#reviewTitle", "Prueba automática");
-  await page.click("button[type=submit]");
+  await page.click("main button[type=submit]");
   await page.getByText("Revisa los campos marcados").waitFor();
   expect((await page.inputValue("#reviewTitle")) === "Prueba automática", "se perdió el título");
   await page.locator("#f-overall").fill("8.5");
@@ -75,7 +75,7 @@ await step("Valorar una película con categorías, experiencia y crítica con sp
   await page.fill("#reviewBody", "Esta crítica revela que el proyeccionista era el narrador desde el principio de la película.");
   await page.check("input[name=hasSpoilers]");
   await shot("valorar");
-  await page.click("button[type=submit]");
+  await page.click("main button[type=submit]");
   await page.waitForURL("**/pelicula/1?guardado=1**");
   await page.getByText("Tu valoración se ha guardado").waitFor();
   await page.locator("#tu-valoracion").getByText("8,5").waitFor();
@@ -83,7 +83,7 @@ await step("Valorar una película con categorías, experiencia y crítica con sp
 
 await step("La crítica con spoilers aparece oculta y se revela al pulsar", async () => {
   await page.goto(`${BASE}/pelicula/1?orden=recent#criticas`);
-  const card = page.locator("article", { hasText: "Prueba automática" });
+  const card = page.locator("article[aria-labelledby^=review-]", { hasText: "Prueba automática" });
   expect(!(await card.textContent()).includes("proyeccionista era el narrador"), "el spoiler se ve sin pulsar");
   await card.getByRole("button", { name: /Contiene spoilers/ }).click();
   await card.getByText("proyeccionista era el narrador").waitFor();
@@ -93,7 +93,7 @@ await step("Editar la valoración no crea una segunda", async () => {
   await page.goto(`${BASE}/pelicula/1/valorar`);
   expect((await page.inputValue("#reviewTitle")) === "Prueba automática", "no carga la crítica existente");
   await page.locator("#f-overall").fill("7");
-  await page.click("button[type=submit]");
+  await page.click("main button[type=submit]");
   await page.waitForURL("**/pelicula/1?guardado=1**");
   await page.goto(`${BASE}/u/${user.username}?tab=valoraciones`);
   expect((await page.locator("main ul li").count()) === 1, "hay más de una valoración");
@@ -112,7 +112,7 @@ await step("Votar útil y comentar la crítica de otra persona", async () => {
   await page.getByRole("button", { name: "Comentar" }).click();
   await page.getByText("Comentario publicado").waitFor();
   await page.reload();
-  await page.getByText("Comentario de prueba automática").waitFor();
+  await page.locator("main li", { hasText: "Comentario de prueba automática" }).first().waitFor();
 });
 
 await step("Ordenar críticas y paginar", async () => {
@@ -127,7 +127,7 @@ await step("Marcar como pendiente y favorita; crear lista y añadir película", 
   await page.getByRole("button", { name: "En pendientes" }).waitFor();
   await page.goto(`${BASE}/listas/nueva?pelicula=3`);
   await page.fill("#title", "Lista de prueba e2e");
-  await page.click("button[type=submit]");
+  await page.click("main button[type=submit]");
   await page.waitForURL("**/listas/*?creada=1");
   await page.getByText("Órbita baja").first().waitFor();
   await page.goto(`${BASE}/pelicula/2`);
@@ -144,7 +144,7 @@ await step("Valorar un cine: visita a una sala concreta", async () => {
   await page.fill("#projectionFormat", "IMAX con láser");
   await page.locator("#f-overall").fill("9.5");
   await page.locator("#f-score_image_quality").fill("10");
-  await page.click("button[type=submit]");
+  await page.click("main button[type=submit]");
   await page.waitForURL("**/cines/demo-multicines-puerto?guardado=1");
   await page.getByText("Tu valoración se ha guardado").waitFor();
   await page.goto(`${BASE}/cines/demo-multicines-puerto?vista=visitas`);
@@ -169,7 +169,7 @@ await step("Búsqueda global por categorías", async () => {
   await page.goto(`${BASE}/buscar?q=valcarcel`);
   await page.getByText("Irene Valcárcel").first().waitFor();
   await page.goto(`${BASE}/buscar?q=${user.username}&tipo=usuarios`);
-  await page.getByText(`@${user.username}`).first().waitFor();
+  await page.locator("main").getByText(`@${user.username}`).first().waitFor();
 });
 
 await step("Cerrar sesión", async () => {
@@ -182,10 +182,10 @@ await step("Moderación: la cuenta de administración oculta la crítica denunci
   await page.goto(`${BASE}/entrar?next=/admin/denuncias`);
   await page.fill("#email", "demo1@butaca.local");
   await page.fill("#password", "incorrecta");
-  await page.click("button[type=submit]");
+  await page.click("main button[type=submit]");
   await page.getByText("Correo o contraseña incorrectos").waitFor();
   await page.fill("#password", "butaca-demo-2026");
-  await page.click("button[type=submit]");
+  await page.click("main button[type=submit]");
   await page.waitForURL("**/admin/denuncias");
   await shot("admin-denuncias");
   const report = page.locator("li", { hasText: "Spam" }).first();
@@ -214,7 +214,7 @@ await step("Usuario normal no entra en /admin", async () => {
   await p.goto(`${BASE}/entrar`);
   await p.fill("#email", user.email);
   await p.fill("#password", user.password);
-  await p.click("button[type=submit]");
+  await p.click("main button[type=submit]");
   await p.waitForURL(BASE + "/");
   await p.goto(`${BASE}/admin`);
   expect(p.url().includes("sin-permiso"), `URL ${p.url()}`);
@@ -243,6 +243,6 @@ await browser.close();
 const failed = results.filter(([, r]) => r !== "OK");
 for (const [n, r] of results) console.log(`${r === "OK" ? "✔" : "✘"} ${n}${r === "OK" ? "" : ` — ${r}`}`);
 const relevantErrors = consoleErrors.filter((e) => !/favicon|Failed to load resource/.test(e));
-if (relevantErrors.length) console.log("Errores de consola:", relevantErrors.slice(0, 5));
+if (relevantErrors.length) console.log("Errores de consola:", relevantErrors.slice(0, 5).map((e) => e.slice(0, 300)));
 console.log(`\n${results.length - failed.length}/${results.length} flujos correctos`);
 process.exit(failed.length ? 1 : 0);

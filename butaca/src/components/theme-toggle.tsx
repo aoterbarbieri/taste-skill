@@ -2,10 +2,7 @@
 import { useEffect, useState } from "react";
 import { MoonIcon, SunIcon } from "./icons";
 
-const KEY = "butaca-theme";
-
-// Se ejecuta antes del primer pintado para evitar el parpadeo de tema
-export const themeScript = `(function(){try{var t=localStorage.getItem("${KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}})();`;
+import { THEME_KEY as KEY } from "@/lib/theme";
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");

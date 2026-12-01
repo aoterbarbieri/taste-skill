@@ -2,11 +2,15 @@ import { z } from "zod";
 
 // Validación compartida por formularios (cliente) y acciones de servidor (autoridad final, junto con la BD).
 
-const score = z.coerce
-  .number({ message: "Puntuación no válida" })
-  .min(0, "Mínimo 0")
-  .max(10, "Máximo 10")
-  .refine((n) => Number.isInteger(n * 2), "Usa pasos de 0,5");
+// Un campo vacío NO es un 0: z.coerce convertiría "" en 0 y guardaría una nota que nadie ha puesto.
+const score = z.preprocess(
+  (v) => (v === "" || v === null || v === undefined ? undefined : v),
+  z.coerce
+    .number({ message: "Elige una puntuación" })
+    .min(0, "Mínimo 0")
+    .max(10, "Máximo 10")
+    .refine((n) => Number.isInteger(n * 2), "Usa pasos de 0,5"),
+);
 
 const optionalScore = z
   .union([z.literal(""), z.null(), score])

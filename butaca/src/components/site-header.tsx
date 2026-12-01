@@ -117,10 +117,10 @@ export async function SiteHeader() {
             </>
           ) : (
             <>
-              <Link href="/entrar" className={buttonClass("ghost", "hidden sm:inline-flex")}>
+              <Link href="/entrar" className={buttonClass("ghost", "max-sm:hidden")}>
                 Entrar
               </Link>
-              <Link href="/registro" className={buttonClass("primary", "min-h-10")}>
+              <Link href="/registro" className={buttonClass("primary", "min-h-10 whitespace-nowrap px-3 sm:px-4")}>
                 Crear cuenta
               </Link>
             </>

@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Big_Shoulders, Hanken_Grotesk } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { themeScript } from "@/components/theme-toggle";
+import { themeScript } from "@/lib/theme";
 import { publicEnv } from "@/lib/env";
 
 const marquee = Big_Shoulders({
@@ -41,10 +42,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es" data-theme="dark" className={`${marquee.variable} ${text.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="min-h-dvh">
+        <Script id="butaca-theme" strategy="beforeInteractive">
+          {themeScript}
+        </Script>
         <a
           href="#contenido"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brass focus:px-4 focus:py-2 focus:text-on-brass"

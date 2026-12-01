@@ -7,6 +7,9 @@ describe("validación", () => {
     expect(movieRatingSchema.safeParse({ ...base, overall: "7.5" }).success).toBe(true);
     expect(movieRatingSchema.safeParse({ ...base, overall: "7.3" }).success).toBe(false);
     expect(movieRatingSchema.safeParse({ ...base, overall: "11" }).success).toBe(false);
+    // Sin puntuación general no se puede guardar (un campo vacío no equivale a 0)
+    expect(movieRatingSchema.safeParse({ ...base, overall: "" }).success).toBe(false);
+    expect(movieRatingSchema.safeParse({ ...base, overall: "0" }).success).toBe(true);
     const ok = movieRatingSchema.parse({ ...base, overall: "10", liked: "yes", worthCinema: "no", lengthFit: "" });
     expect(ok.scores.acting).toBe(8.5);
     expect(ok.scores.music).toBeNull();

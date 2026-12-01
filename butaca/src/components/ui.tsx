@@ -8,7 +8,7 @@ export function cx(...classes: (string | false | null | undefined)[]) {
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 rounded-[var(--radius-card)] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 min-h-11 px-4 text-sm";
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--radius-card)] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 min-h-11 px-4 text-sm";
 const buttonVariants: Record<Variant, string> = {
   primary: "bg-brass text-on-brass hover:bg-brass-strong",
   secondary: "bg-raised text-ink hover:bg-field",
