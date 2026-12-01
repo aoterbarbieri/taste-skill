@@ -101,6 +101,12 @@ npm run test:e2e            # flujos en navegador (con npm run dev y la BD reci�
 
 ## Despliegue (Vercel + Supabase)
 
+> **Guía paso a paso sin tecnicismos: [GUIA-PUBLICAR.md](GUIA-PUBLICAR.md).** La base de datos se instala pegando
+> `supabase/instalar.sql` (generado con `npm run db:install-sql`) en el SQL Editor de Supabase; la cuenta cuyo correo
+> esté en `ADMIN_EMAILS` recibe el rol de administración al entrar, y la cartelera se sincroniza sola la primera vez.
+
+Alternativa con la línea de comandos:
+
 1. Crea un proyecto en <https://supabase.com> (región UE, p. ej. Frankfurt).
 2. Aplica el esquema: `npx supabase link --project-ref <ref>` y `npx supabase db push` (no carga los datos de demostración).
 3. En Supabase → Authentication:

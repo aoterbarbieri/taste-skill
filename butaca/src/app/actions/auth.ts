@@ -6,6 +6,7 @@ import { getSupabase } from "@/lib/supabase/server";
 import { publicEnv } from "@/lib/env";
 import { fieldErrors, signInSchema, signUpSchema, profileSchema, type ActionState } from "@/lib/validation";
 import { requireViewer } from "@/lib/auth";
+import { promoteIfAdminEmail } from "@/lib/admin-bootstrap";
 
 function safeNext(value: FormDataEntryValue | null): string {
   const v = typeof value === "string" ? value : "";
@@ -59,6 +60,7 @@ export async function signUp(_: ActionState, formData: FormData): Promise<Action
       message: "Te hemos enviado un correo para confirmar la cuenta. Ábrelo para terminar el registro.",
     };
   }
+  await promoteIfAdminEmail(data.user);
   revalidatePath("/", "layout");
   redirect("/bienvenida");
 }
@@ -67,11 +69,12 @@ export async function signIn(_: ActionState, formData: FormData): Promise<Action
   const parsed = signInSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { errors: fieldErrors(parsed.error) };
   const supabase = await getSupabase();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     if (error.code === "email_not_confirmed") return { message: "Confirma tu correo antes de entrar." };
     return { message: "Correo o contraseña incorrectos." };
   }
+  await promoteIfAdminEmail(data.user);
   revalidatePath("/", "layout");
   redirect(safeNext(formData.get("next")));
 }

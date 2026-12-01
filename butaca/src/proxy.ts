@@ -8,7 +8,14 @@ const PRIVATE_PATTERNS = [/^\/pelicula\/[^/]+\/valorar$/, /^\/cines\/[^/]+\/valo
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return NextResponse.next();
+  // Sin Supabase la web no puede funcionar: se muestra la página de configuración pendiente.
+  if (!url || !key) {
+    if (request.nextUrl.pathname === "/configuracion") return NextResponse.next();
+    const setup = request.nextUrl.clone();
+    setup.pathname = "/configuracion";
+    setup.search = "";
+    return NextResponse.rewrite(setup);
+  }
 
   let response = NextResponse.next({ request });
 

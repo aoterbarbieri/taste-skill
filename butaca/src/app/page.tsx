@@ -11,6 +11,9 @@ import {
 import { getLatestReviews, getViewerVotes } from "@/lib/data/reviews";
 import { getViewer } from "@/lib/auth";
 import { getMovie } from "@/lib/data/movie-detail";
+import { scheduleAutoSyncIfNeeded } from "@/lib/auto-sync";
+import { isDatabaseInstalled } from "@/lib/setup-check";
+import { redirect } from "next/navigation";
 import { isTmdbConfigured } from "@/lib/env";
 import { formatRuntime, formatScore, formatDate } from "@/lib/format";
 import { Backdrop, Poster } from "@/components/poster";
@@ -20,7 +23,9 @@ import { Container, DemoBadge, EmptyState, Freshness, LinkButton, Notice, Sectio
 import { PlayIcon, TrophyIcon } from "@/components/icons";
 
 export default async function HomePage() {
+  if (!(await isDatabaseInstalled())) redirect("/configuracion");
   const viewer = await getViewer();
+  const syncing = await scheduleAutoSyncIfNeeded();
   const [nowPlaying, upcoming, popularTmdb, top, activity, discussed, oscars, latest, worth, recs] = await Promise.all([
     getListedMovies("now_playing", 24),
     getListedMovies("upcoming", 18),
@@ -46,7 +51,13 @@ export default async function HomePage() {
       {featured ? <Hero movie={featured} /> : null}
 
       <Container className="space-y-20 pt-10">
-        {nothing ? (
+        {syncing && !nowPlaying.movies.some((m) => !m.isDemo) ? (
+          <Notice tone="info">
+            Estamos cargando la cartelera de España desde TMDB por primera vez. Vuelve a cargar la página en un minuto.
+          </Notice>
+        ) : null}
+
+        {nothing && !syncing ? (
           <EmptyState title="Todavía no hay películas en el catálogo">
             {isTmdbConfigured()
               ? "Ejecuta la sincronización con TMDB desde el panel de administración o espera a la próxima sincronización programada."

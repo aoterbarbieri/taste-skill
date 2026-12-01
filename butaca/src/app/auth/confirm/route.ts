@@ -1,6 +1,7 @@
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { promoteIfAdminEmail } from "@/lib/admin-bootstrap";
 
 // Destino de los enlaces de correo de Supabase Auth (confirmación de cuenta, recuperación de contraseña)
 export async function GET(request: NextRequest) {
@@ -13,11 +14,17 @@ export async function GET(request: NextRequest) {
 
   const supabase = await createClient();
   if (tokenHash && type) {
-    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error) return NextResponse.redirect(`${origin}${next}`);
+    const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    if (!error) {
+      await promoteIfAdminEmail(data.user);
+      return NextResponse.redirect(`${origin}${next}`);
+    }
   } else if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(`${origin}${next}`);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) {
+      await promoteIfAdminEmail(data.user);
+      return NextResponse.redirect(`${origin}${next}`);
+    }
   }
   return NextResponse.redirect(`${origin}/entrar?error=enlace`);
 }

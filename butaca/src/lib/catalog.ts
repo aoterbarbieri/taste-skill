@@ -189,3 +189,24 @@ export async function ensureMovieByTmdbId(tmdbId: number): Promise<number> {
   if (data?.details_synced_at) return data.id;
   return importMovieFromTmdb(tmdbId);
 }
+
+// Sincronización automática cuando el catálogo está vacío o la última sincronización es antigua.
+// Evita que el dueño de la web tenga que lanzarla a mano tras publicar. Se ejecuta en segundo plano
+// (after) y como mucho una vez cada 30 minutos aunque falle.
+const AUTO_SYNC_MIN_GAP_MS = 30 * 60 * 1000;
+const AUTO_SYNC_MAX_AGE_MS = 26 * 60 * 60 * 1000;
+
+export async function shouldAutoSync(): Promise<boolean> {
+  const admin = getAdminClient();
+  const { data } = await admin
+    .from("sync_runs")
+    .select("started_at, status")
+    .eq("provider", "tmdb")
+    .eq("job", "listings")
+    .order("started_at", { ascending: false })
+    .limit(10);
+  const last = data?.[0];
+  if (last && Date.now() - Date.parse(last.started_at) < AUTO_SYNC_MIN_GAP_MS) return false;
+  const lastOk = data?.find((r) => r.status === "success" || r.status === "partial");
+  return !lastOk || Date.now() - Date.parse(lastOk.started_at) > AUTO_SYNC_MAX_AGE_MS;
+}
