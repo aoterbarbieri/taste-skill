@@ -1,0 +1,220 @@
+@import "tailwindcss";
+
+/* Butaca · sistema visual
+   Sala a oscuras como fondo, latón de las bombillas de marquesina como acento,
+   terciopelo de butaca para alertas. Superficies opacas por escalones de tono, sin sombras ni brillos. */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="dark"] {
+  --ground: #0b0c0e;
+  --surface: #131418;
+  --raised: #1b1d22;
+  --sunken: #08090a;
+  --field: #22252b;
+  --line: #2c3038;
+  --ink: #edece8;
+  --ink-soft: #b6b5ae;
+  --ink-faint: #85847d;
+  --brass: #e3b553;
+  --brass-strong: #f0c76c;
+  --on-brass: #1b1404;
+  --velvet: #d4584b;
+  --velvet-soft: #3a1c19;
+  --good: #8cc79a;
+  --focus: #f0c76c;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --ground: #f4f2ee;
+  --surface: #ffffff;
+  --raised: #ebe8e2;
+  --sunken: #e4e0d8;
+  --field: #ffffff;
+  --line: #d6d1c7;
+  --ink: #17181b;
+  --ink-soft: #45464b;
+  --ink-faint: #6a6b70;
+  --brass: #8a5f0b;
+  --brass-strong: #6f4c08;
+  --on-brass: #ffffff;
+  --velvet: #a8322a;
+  --velvet-soft: #f6dedb;
+  --good: #2f7a42;
+  --focus: #8a5f0b;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-field: var(--field);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-brass: var(--brass);
+  --color-brass-strong: var(--brass-strong);
+  --color-on-brass: var(--on-brass);
+  --color-velvet: var(--velvet);
+  --color-velvet-soft: var(--velvet-soft);
+  --color-good: var(--good);
+  --font-display: var(--font-marquee), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-text), system-ui, sans-serif;
+  --radius-card: 4px;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+html {
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "tnum" 0;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--brass);
+  color: var(--on-brass);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Títulos de marquesina */
+.marquee {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.prose-review p + p {
+  margin-top: 0.9em;
+}
+
+/* Carriles horizontales de carteles */
+.rail {
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.rail > * {
+  scroll-snap-align: start;
+}
+
+/* Deslizador de puntuación 0–10 */
+input[type="range"].score-range {
+  appearance: none;
+  width: 100%;
+  height: 2.25rem;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].score-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--brass) var(--fill, 0%), var(--field) var(--fill, 0%));
+}
+input[type="range"].score-range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--field);
+}
+input[type="range"].score-range::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--brass);
+}
+input[type="range"].score-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid var(--brass);
+}
+input[type="range"].score-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid var(--brass);
+}
+input[type="range"].score-range[data-empty="true"]::-webkit-slider-thumb {
+  border-color: var(--ink-faint);
+  background: var(--raised);
+}
+
+/* Revelado de spoilers */
+.spoiler-veil {
+  filter: blur(7px);
+  user-select: none;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in 0.45s var(--ease-out-quart) both;
+}
+
+@keyframes curtain {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.curtain {
+  animation: curtain 0.9s var(--ease-out-quart) both;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  @view-transition {
+    navigation: none;
+  }
+}
