@@ -196,7 +196,8 @@ def original(doc_id: int):
     if not d:
         raise HTTPException(404, "Documento no encontrado.")
     p = resolve_inside(get_settings().files_dir, d["stored_name"])
-    return FileResponse(p, filename=d["original_name"])
+    from .routes_generate import _disposition
+    return FileResponse(p, headers={"Content-Disposition": _disposition(d["original_name"])})
 
 
 @router.post("/documents/compare")

@@ -170,6 +170,15 @@ MEDIA = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-offic
          "svg": "image/svg+xml", "mmd": "text/plain", "json": "application/json"}
 
 
+def _disposition(filename: str) -> str:
+    """Content-Disposition con nombre ASCII de respaldo y nombre UTF-8 (RFC 6266 / 5987)."""
+    import unicodedata
+    from urllib.parse import quote
+    ascii_name = unicodedata.normalize("NFKD", filename).encode("ascii", "ignore").decode() or "studyai"
+    ascii_name = re.sub(r'[^\w.\-]', "_", ascii_name)
+    return f"attachment; filename=\"{ascii_name}\"; filename*=utf-8''{quote(filename)}"
+
+
 def _safe_stem(title: str) -> str:
     return re.sub(r"[^\w\-]+", "_", title, flags=re.UNICODE)[:60].strip("_") or "studyai"
 
@@ -247,7 +256,8 @@ def export(oid: int, format: str = "pdf"):
         else:
             _md_export(fmt, md, path, o["title"])
     get_db().log("export", f"{o['title']} → {fmt}", "output", oid)
-    return FileResponse(path, media_type=MEDIA[fmt], filename=f"{stem}.{fmt}" if path.name.startswith(stem) else path.name)
+    name = f"{stem}.{fmt}" if path.name.startswith(stem) else path.name
+    return FileResponse(path, media_type=MEDIA[fmt], headers={"Content-Disposition": _disposition(name)})
 
 
 def _md_export(fmt: str, md: str, path, title: str):
@@ -288,5 +298,4 @@ def export_markdown(body: dict):
         raise HTTPException(400, "Formato no soportado.")
     path = get_settings().outputs_dir / f"{_safe_stem(title)}_{int(time.time())}.{fmt}"
     _md_export(fmt, md, path, title)
-    return Response(path.read_bytes(), media_type=MEDIA[fmt],
-                    headers={"Content-Disposition": f'attachment; filename="{path.name}"'})
+    return Response(path.read_bytes(), media_type=MEDIA[fmt], headers={"Content-Disposition": _disposition(path.name)})

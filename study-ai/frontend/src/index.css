@@ -1,0 +1,112 @@
+@import "tailwindcss";
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+@import "@fontsource/newsreader/400.css";
+@import "@fontsource/newsreader/600.css";
+@import "@fontsource/newsreader/400-italic.css";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens semánticos: papel frío, tinta azul marino, azul tinta para acciones y
+   amarillo fluorescente reservado al subrayado (el único gesto llamativo). */
+:root {
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --sunken: #f3f4f6;
+  --ink: #1b1f3b;
+  --ink-soft: #3b4060;
+  --muted: #6b7085;
+  --line: #e6e7ec;
+  --action: #3346d3;
+  --action-ink: #ffffff;
+  --mark: #f2d74e;
+  --mark-soft: #fbf0b4;
+  --ok: #1f7a4d;
+  --warn: #a15c07;
+  --bad: #b42318;
+}
+.dark {
+  --bg: #131624;
+  --surface: #1a1e30;
+  --sunken: #111321;
+  --ink: #e9eaf2;
+  --ink-soft: #c3c6d8;
+  --muted: #9195ad;
+  --line: #2a2f47;
+  --action: #8c9bff;
+  --action-ink: #11152a;
+  --mark: #e5c443;
+  --mark-soft: #4a4220;
+  --ok: #55c08a;
+  --warn: #e3a84a;
+  --bad: #f2877d;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-mark: var(--mark);
+  --color-mark-soft: var(--mark-soft);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", ui-serif, Georgia, serif;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; border-radius: 6px; }
+::selection { background: var(--mark-soft); color: var(--ink); }
+
+/* El subrayado fluorescente: trazo bajo el texto, ligeramente inclinado como hecho a mano */
+.hl {
+  background-image: linear-gradient(100deg, transparent 0 1%, var(--mark) 2% 97%, transparent 99%);
+  background-size: 100% 0.62em;
+  background-position: 0 88%;
+  background-repeat: no-repeat;
+  padding: 0 0.12em;
+}
+
+/* Lectura de resultados: página de libro */
+.prose-study { font-family: var(--font-serif); font-size: 18px; line-height: 1.7; color: var(--ink); max-width: 72ch; }
+.prose-study h1 { font-size: 1.9rem; line-height: 1.2; font-weight: 600; margin: 0 0 0.8em; letter-spacing: -0.01em; }
+.prose-study h2 { font-size: 1.35rem; font-weight: 600; margin: 1.6em 0 0.5em; }
+.prose-study h3 { font-size: 1.12rem; font-weight: 600; margin: 1.3em 0 0.4em; }
+.prose-study p { margin: 0 0 0.9em; }
+.prose-study ul, .prose-study ol { margin: 0 0 1em; padding-left: 1.3em; }
+.prose-study ul { list-style: disc; }
+.prose-study ol { list-style: decimal; }
+.prose-study li { margin: 0.2em 0; }
+.prose-study li::marker { color: var(--muted); }
+.prose-study strong { font-weight: 600; background-image: linear-gradient(100deg, transparent 0 1%, var(--mark-soft) 2% 97%, transparent 99%); background-size: 100% 0.55em; background-position: 0 90%; background-repeat: no-repeat; }
+.prose-study em { font-style: italic; color: var(--ink-soft); }
+.prose-study blockquote { border-left: 3px solid var(--line); padding-left: 1em; color: var(--ink-soft); margin: 0 0 1em; }
+.prose-study code { font-family: ui-monospace, monospace; font-size: 0.85em; background: var(--sunken); padding: 0.1em 0.35em; border-radius: 4px; }
+.prose-study hr { border: none; border-top: 1px solid var(--line); margin: 2em 0; }
+.prose-study table { border-collapse: collapse; width: 100%; font-family: var(--font-sans); font-size: 14px; margin: 0 0 1.2em; display: block; overflow-x: auto; }
+.prose-study th, .prose-study td { border: 1px solid var(--line); padding: 0.45em 0.7em; text-align: left; vertical-align: top; }
+.prose-study th { background: var(--sunken); font-weight: 700; }
+.prose-study .tag-explain { color: var(--action); font-family: var(--font-sans); font-size: 0.75em; font-weight: 700; }
+.prose-study .tag-verify { color: var(--warn); font-family: var(--font-sans); font-size: 0.75em; font-weight: 700; }
+
+.mermaid-box svg { max-width: 100%; height: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
