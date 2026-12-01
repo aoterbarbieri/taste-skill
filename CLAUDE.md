@@ -78,6 +78,11 @@ Ejecuta siempre con el entorno aislado y en modo `-I` (ignora variables de entor
 Si `docs/` cambia, reindexa antes de responder. El texto completo de cada documento está en
 `.indice/texto/<id>.txt` (con marcas `[[página N]]`).
 
+**App web (`app/tutor.html`):** versión de este sistema publicada como artefacto privado de claude.ai
+(https://claude.ai/artifact/VqXgRwTrePGvuuEZaipWd7). Usa la cuenta de Claude del propio usuario
+(sin claves de API), lee los archivos en el navegador y guarda los apuntes en su espacio privado
+`data/users/<id>/`. Para cambiarla: editar `app/tutor.html` y volver a publicar en la misma URL.
+
 **Skills propias del proyecto:** `derecho-esquema`, `derecho-test`, `derecho-caso-practico`,
 `derecho-presentacion`. Úsalas para sus tareas y di cuál estás usando.
 **Skills de cuenta útiles aquí:** `anthropic-skills:pdf`, `docx`, `pptx`, `xlsx`;
